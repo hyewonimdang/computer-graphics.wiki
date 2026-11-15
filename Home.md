@@ -130,7 +130,7 @@ renderer/
 
 ### 투영 행렬
 
-보통은 시야각을 적당히 정해서 투영 행렬을 만듭니다. 저희는 복원에 쓴 카메라의 내부 행렬 K를 이미 갖고 있으니 거기서 바로 만들었습니다([코드][camera-proj]).
+보통은 시야각을 적당히 정해서 투영 행렬을 만듭니다. 저희는 복원에 쓴 카메라의 내부 행렬 K를 이미 갖고 있으니 거기서 바로 만들었습니다.
 
 ```text
 m[0]  = 2·fx / W                 m[8]  = 1 − 2·(cx + 0.5) / W
@@ -142,11 +142,11 @@ m[10] = −(f + n) / (f − n)       m[14] = −2·f·n / (f − n)        m[11]
 
 ### 나머지 행렬
 
-`lookAt`은 시선의 반대 방향을 카메라의 +Z로 잡고 외적 두 번으로 직교 기저를 세웁니다([코드][camera-lookat]). `invert`는 여인수 전개로 구한 일반 4×4 역행렬이고 특이 행렬이면 `null`을 돌려줍니다([코드][camera-invert]). `orthographic`은 그림자 맵을 찍는 광원 카메라용입니다([코드][camera-ortho]). 행렬은 모두 열 우선 `Float32Array(16)`으로 다루고, 결과를 셰이더의 `uProjection`, `uView`, `uCameraPosition`에 직접 넣습니다.
+`lookAt`은 시선의 반대 방향을 카메라의 +Z로 잡고 외적 두 번으로 직교 기저를 세웁니다. `invert`는 여인수 전개로 구한 일반 4×4 역행렬이고 특이 행렬이면 `null`을 돌려줍니다. `orthographic`은 그림자 맵을 찍는 광원 카메라용입니다. 행렬은 모두 열 우선 `Float32Array(16)`으로 다루고, 결과를 셰이더의 `uProjection`, `uView`, `uCameraPosition`에 직접 넣습니다.
 
 ### 오빗 카메라
 
-카메라는 한 점 주위를 좌우 각도, 상하 각도, 거리 세 값으로 돕니다([코드][camera-orbit]). 입력은 브라우저의 포인터 이벤트만 받습니다.
+카메라는 한 점 주위를 좌우 각도, 상하 각도, 거리 세 값으로 돕니다. 입력은 브라우저의 포인터 이벤트만 받습니다.
 
 - 드래그하면 회전합니다. 화면 너비만큼 끌면 한 바퀴, 높이만큼 끌면 반 바퀴입니다. 상하 각도는 ±1.5 rad에서 막아 화면이 뒤집히지 않게 했습니다.
 - 휠을 굴리면 거리에 `exp(deltaY × 0.001)`을 곱합니다. 거리에 비례해서 변하기 때문에 가까이 있을 때와 멀리 있을 때 감도가 같습니다.
@@ -160,7 +160,7 @@ m[10] = −(f + n) / (f − n)       m[14] = −2·f·n / (f − n)        m[11]
 
 ### 원판 깔기
 
-점군을 그냥 점으로 찍으면 가까이서 볼 때 점 사이가 벌어져서 뒤가 비쳐 보이고, 그 점이 벽에 붙은 건지 바닥에 놓인 건지도 구분이 안 됩니다. 그래서 점마다 표면 방향(법선)에 맞춰 작은 원판을 하나씩 깔았습니다. 원판 크기는 미터 단위로 정합니다([버텍스 셰이더][splats-disc]).
+점군을 그냥 점으로 찍으면 가까이서 볼 때 점 사이가 벌어져서 뒤가 비쳐 보이고, 그 점이 벽에 붙은 건지 바닥에 놓인 건지도 구분이 안 됩니다. 그래서 점마다 표면 방향(법선)에 맞춰 작은 원판을 하나씩 깔았습니다. 원판 크기는 미터 단위로 정합니다.
 
 ```glsl
 vec3 normalDir = normalize(surfaceNormal);
@@ -170,7 +170,7 @@ vec3 bitangent = cross(normalDir, tangent);
 p += radius * (disc.x * tangent + disc.y * bitangent);
 ```
 
-원판을 눕히려면 원판이 놓일 평면 위의 두 방향이 필요합니다. 법선과 나란하지 않은 축을 하나 잡아서 법선과 외적하면 첫 번째 방향이 나오고, 그걸 다시 법선과 외적하면 두 번째 방향이 나옵니다. 코드의 `disc`는 −1에서 1 사이 값을 갖는 사각형 꼭짓점 좌표입니다. 실제로 그리는 건 사각형인데([코드][splats-create]), 사각형 하나를 점 개수만큼 반복해서 그리고 원 밖에 해당하는 픽셀(`dot(disc, disc) > 1.0`)은 프래그먼트 셰이더에서 버려서 원 모양으로 보이게 했습니다.
+원판을 눕히려면 원판이 놓일 평면 위의 두 방향이 필요합니다. 법선과 나란하지 않은 축을 하나 잡아서 법선과 외적하면 첫 번째 방향이 나오고, 그걸 다시 법선과 외적하면 두 번째 방향이 나옵니다. 코드의 `disc`는 −1에서 1 사이 값을 갖는 사각형 꼭짓점 좌표입니다. 실제로 그리는 건 사각형인데, 사각형 하나를 점 개수만큼 반복해서 그리고 원 밖에 해당하는 픽셀(`dot(disc, disc) > 1.0`)은 프래그먼트 셰이더에서 버려서 원 모양으로 보이게 했습니다.
 
 크기를 미터로 준 덕분에 따로 처리하지 않아도 멀리 있는 원판은 작게, 가까운 원판은 크게 그려집니다. 도로처럼 비스듬히 보이는 면에서는 원판이 납작한 타원으로 보입니다. 법선을 구하지 못한 점은 원판을 눕힐 방향을 알 수 없어서 그냥 작은 점으로 그립니다.
 
@@ -178,7 +178,7 @@ p += radius * (disc.x * tangent + disc.y * bitangent);
 
 ### 조명
 
-조명은 Blinn-Phong 모델로 계산합니다([프래그먼트 셰이더][splats-light]).
+조명은 Blinn-Phong 모델로 계산합니다.
 
 ```text
 diffuse  = max(N·L, 0) × 그림자 가시성
@@ -200,11 +200,11 @@ ambient  = mix(0.34, 0.68, wetPhoto) × mix(0.45, 1.0, 그림자 가시성)
 
 ### 점 개수 줄여 보기
 
-성능을 비교하려고 점을 절반이나 4분의 1만 그리는 옵션을 넣었습니다. `point_id`를 해시해서 점마다 0과 1 사이 값을 미리 정해 두고, 기준보다 큰 점은 버텍스 셰이더가 화면 밖으로 보냅니다([코드][splats-lots]). 해시 값은 실행할 때마다 같아서 몇 번을 다시 실행해도 같은 점이 남습니다.
+성능을 비교하려고 점을 절반이나 4분의 1만 그리는 옵션을 넣었습니다. `point_id`를 해시해서 점마다 0과 1 사이 값을 미리 정해 두고, 기준보다 큰 점은 버텍스 셰이더가 화면 밖으로 보냅니다. 해시 값은 실행할 때마다 같아서 몇 번을 다시 실행해도 같은 점이 남습니다.
 
 ## 그림자, 블렌딩, 깊이 윤곽
 
-코드는 [`renderer/effects.js`][effects]입니다. 옵션을 켜면 한 프레임을 여러 번에 나눠 그립니다([`draw`][effects-draw]).
+코드는 [`renderer/effects.js`][effects]입니다. 옵션을 켜면 한 프레임을 여러 번에 나눠 그립니다.
 
 ```mermaid
 flowchart LR
@@ -218,17 +218,17 @@ flowchart LR
 
 ### 그림자
 
-광원 위치에서 장면을 한 번 그려 깊이를 저장해 두고, 화면을 그릴 때 각 픽셀이 그 깊이보다 뒤에 있으면 그늘로 처리하는 방식입니다. 광원은 태양 같은 방향광이라 직교 투영을 썼고, 장면 전체를 감싸는 구를 덮도록 범위를 잡았습니다([코드][effects-shadow]). 깊이 텍스처는 2048²입니다.
+광원 위치에서 장면을 한 번 그려 깊이를 저장해 두고, 화면을 그릴 때 각 픽셀이 그 깊이보다 뒤에 있으면 그늘로 처리하는 방식입니다. 광원은 태양 같은 방향광이라 직교 투영을 썼고, 장면 전체를 감싸는 구를 덮도록 범위를 잡았습니다. 깊이 텍스처는 2048²입니다.
 
 원판을 그대로 쓰면 그림자가 체로 거른 것처럼 구멍투성이가 됩니다. 점군은 원판 사이가 비어 있어서 빛이 그 틈으로 새기 때문입니다. 그림자를 드리우는 쪽의 원판만 3배로 키워서 해결했습니다. 화면에 보이는 원판 크기는 그대로입니다.
 
-화면을 그릴 때는 픽셀의 월드 위치를 광원 좌표로 옮겨 저장된 깊이와 비교합니다([코드][splats-shadow]). 주변 3×3 자리를 아홉 번 비교해 평균을 내므로(PCF) 그림자 가장자리가 계단지지 않습니다. 표면이 자기 자신에게 그림자를 드리우는 얼룩은 깊이 비교에 여유값을 줘서 줄였고, 표면이 빛을 비스듬히 받을수록 여유값을 키웁니다(`shadowBias × (1.5 − N·L)`).
+화면을 그릴 때는 픽셀의 월드 위치를 광원 좌표로 옮겨 저장된 깊이와 비교합니다. 주변 3×3 자리를 아홉 번 비교해 평균을 내므로(PCF) 그림자 가장자리가 계단지지 않습니다. 표면이 자기 자신에게 그림자를 드리우는 얼룩은 깊이 비교에 여유값을 줘서 줄였고, 표면이 빛을 비스듬히 받을수록 여유값을 키웁니다(`shadowBias × (1.5 − N·L)`).
 
 문제가 하나 더 있었습니다. 광원이 카메라 뒤쪽 높은 곳에 있으면 가릴 물체가 거의 없어서 그림자를 켜도 티가 안 납니다. 그래서 "그림자 시연" 버튼을 만들었습니다. 누르면 광원이 장면 앞쪽 낮은 곳(방위 150°, 높이 0.25)으로 가서 긴 그림자가 도로에 드리웁니다.
 
 ### 블렌딩
 
-원판은 불투명하게 그리기 때문에 서로 겹치는 곳에서 경계가 비늘처럼 드러납니다. 같은 표면에 속한 원판끼리 색을 섞어 주면 매끈해집니다([코드][effects-blend]).
+원판은 불투명하게 그리기 때문에 서로 겹치는 곳에서 경계가 비늘처럼 드러납니다. 같은 표면에 속한 원판끼리 색을 섞어 주면 매끈해집니다.
 
 먼저 픽셀마다 가장 앞에 있는 깊이를 구합니다. 그다음 모든 원판을 다시 그리면서, 그 깊이에서 1.5 cm 또는 깊이의 0.3% 가운데 큰 쪽보다 더 뒤에 있는 조각은 버립니다. 이 조건이 없으면 뒤쪽 표면의 색이 앞쪽 표면에 섞여 들어옵니다. 남은 조각에는 원판 중심에서 멀수록 작아지는 가중치 `exp(−2.5 · r²)`를 곱해 16비트 실수 버퍼에 더해 쌓고, 마지막에 가중치 합으로 나눕니다. 색은 선형 공간에서 평균합니다.
 
@@ -236,7 +236,7 @@ flowchart LR
 
 ### 깊이 윤곽
 
-깊이 윤곽은 법선 없이 깊이 차이만으로 물체의 윤곽을 살리는 후처리입니다. Eye-Dome Lighting(EDL)이라는 기법을 따랐습니다([합성 셰이더][effects-composite]). 상하좌우로 2픽셀 떨어진 네 이웃마다 `max(0, log(내 거리 / 이웃 거리))`를 구해 더하고 색에 `max(0.45, exp(−2 × 합))`를 곱합니다. 이웃이 나보다 앞에 있을수록 내가 어두워지므로 물체 뒤로 물러난 면에 음영이 생깁니다.
+깊이 윤곽은 법선 없이 깊이 차이만으로 물체의 윤곽을 살리는 후처리입니다. Eye-Dome Lighting(EDL)이라는 기법을 따랐습니다. 상하좌우로 2픽셀 떨어진 네 이웃마다 `max(0, log(내 거리 / 이웃 거리))`를 구해 더하고 색에 `max(0.45, exp(−2 × 합))`를 곱합니다. 이웃이 나보다 앞에 있을수록 내가 어두워지므로 물체 뒤로 물러난 면에 음영이 생깁니다.
 
 ### 디버그 뷰
 
@@ -273,7 +273,7 @@ JavaScript는 매 프레임 왼쪽 진행률과 오른쪽 진행률 두 값만 �
 
 ### 출발 순서
 
-모든 점이 동시에 날아가면 덩어리 하나가 움직이는 것처럼 보입니다. 카메라에 가까운 점부터 차례로 떠나도록 점마다 출발 시각을 다르게 줬습니다([코드][splats-flight]).
+모든 점이 동시에 날아가면 덩어리 하나가 움직이는 것처럼 보입니다. 카메라에 가까운 점부터 차례로 떠나도록 점마다 출발 시각을 다르게 줬습니다.
 
 ```text
 flight = (progress − (0.065 + 0.31 × depthOrder)) / 0.36
@@ -285,17 +285,17 @@ flight = (progress − (0.065 + 0.31 × depthOrder)) / 0.36
 
 ### 비행
 
-출발점은 사진 위의 픽셀입니다. 점마다 저장해 둔 픽셀 좌표를 3D 공간에 세운 사진 패널 위의 위치로 옮기면 됩니다. 오른쪽 사진에서의 위치는 왼쪽 좌표에서 시차를 빼서 구합니다([코드][transition-create]). 복원할 때 구한 좌우 대응 관계를 연출에서도 그대로 쓴 것입니다.
+출발점은 사진 위의 픽셀입니다. 점마다 저장해 둔 픽셀 좌표를 3D 공간에 세운 사진 패널 위의 위치로 옮기면 됩니다. 오른쪽 사진에서의 위치는 왼쪽 좌표에서 시차를 빼서 구합니다. 복원할 때 구한 좌우 대응 관계를 연출에서도 그대로 쓴 것입니다.
 
-궤적은 출발점과 도착점을 잇는 직선에 포물선 `4t(1 − t)`를 얹은 것입니다([코드][transition-points]). 이 항은 양 끝에서 0이고 가운데서 1이라, 중간에 얼마나 높이 솟든 도착점은 정확히 원래 3D 좌표가 됩니다. 솟는 높이와 좌우 흔들림은 방울마다 조금씩 다릅니다. 방울 모양은 프래그먼트 셰이더에서 원을 그리되 비행 후반에 한쪽을 좁혀 꼬리를 만들었습니다.
+궤적은 출발점과 도착점을 잇는 직선에 포물선 `4t(1 − t)`를 얹은 것입니다. 이 항은 양 끝에서 0이고 가운데서 1이라, 중간에 얼마나 높이 솟든 도착점은 정확히 원래 3D 좌표가 됩니다. 솟는 높이와 좌우 흔들림은 방울마다 조금씩 다릅니다. 방울 모양은 프래그먼트 셰이더에서 원을 그리되 비행 후반에 한쪽을 좁혀 꼬리를 만들었습니다.
 
 파랑과 분홍은 시연을 위해 나눈 구분입니다. 완성된 점군을 왼쪽 영상의 가로 위치 53%를 기준으로 둘로 나눠서 왼편은 왼쪽 사진에서 파랗게, 오른편은 오른쪽 사진에서 분홍으로 날려 보냅니다. 점 하나의 3D 좌표는 어느 쪽이든 두 사진을 비교해서 구한 값입니다.
 
-사진 패널도 같이 움직입니다. 프래그먼트 셰이더가 사진을 물감 색으로 물들인 다음 아래쪽부터 차례로 투명하게 만듭니다([코드][transition-panel]). 방울이 떠나는 시각과 완전히 일치하지는 않지만, 사진이 점으로 풀려 나가는 것처럼 보입니다.
+사진 패널도 같이 움직입니다. 프래그먼트 셰이더가 사진을 물감 색으로 물들인 다음 아래쪽부터 차례로 투명하게 만듭니다. 방울이 떠나는 시각과 완전히 일치하지는 않지만, 사진이 점으로 풀려 나가는 것처럼 보입니다.
 
 ### 착지
 
-방울이 닿은 뒤의 변화는 표면 셰이더가 계산합니다([코드][splats-landing]).
+방울이 닿은 뒤의 변화는 표면 셰이더가 계산합니다.
 
 | 효과 | 계산 |
 |---|---|
@@ -303,7 +303,7 @@ flight = (progress − (0.065 + 0.31 × depthOrder)) / 0.36
 | 번졌다 가라앉기 | 착지 직후 원판 반경이 최대 1.65배까지 커졌다가 제 크기로 돌아옴 |
 | 마르기 | `wetPhoto = 1 − smoothstep(1.18, 1.72, flight)`. 물감 색이 빠지며 원래 RGB가 드러남 |
 
-착지점 가운데 일부에서는 작은 방울이 다섯 개씩 튑니다([코드][transition-splash]). 표면 법선으로 접선 방향을 구해 방울마다 다른 각도로 퍼뜨리고, 법선 방향으로는 포물선을 그리며 솟았다 떨어지게 했습니다. 원판을 깔 때와 같은 방법으로 기저를 구하므로 도로에서는 위로, 벽에서는 옆으로 튑니다.
+착지점 가운데 일부에서는 작은 방울이 다섯 개씩 튑니다. 표면 법선으로 접선 방향을 구해 방울마다 다른 각도로 퍼뜨리고, 법선 방향으로는 포물선을 그리며 솟았다 떨어지게 했습니다. 원판을 깔 때와 같은 방법으로 기저를 구하므로 도로에서는 위로, 벽에서는 옆으로 튑니다.
 
 ### 인트로
 
@@ -373,7 +373,7 @@ L_r(p, d) = C(p, d) + min( L_r(p−r, d),
 
 ### 그 밖에 확인한 것
 
-- Python 테스트 61개가 Python 3.8과 3.11에서 통과합니다([기록][tests311]).
+- Python 테스트 61개가 Python 3.8과 3.11에서 통과합니다.
 - Python이 쓴 바이너리를 JavaScript 디코더가 그대로 읽는지 두 데이터(73,229점, 39,983점)로 확인했습니다([`js_validation.json`][jsval]).
 - 시연에 쓰는 KITTI 첫 프레임은 점 39,983개이고 그중 26,088개가 법선을 갖고 있습니다. 나머지는 작은 점으로 그려집니다.
 
@@ -469,30 +469,11 @@ python renderer/serve.py
 [paint]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/paint.js
 [spacing]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/spacing.js
 [camera]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js
-[camera-invert]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js#L23-L49
-[camera-proj]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js#L53-L64
-[camera-ortho]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js#L66-L76
-[camera-lookat]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js#L78-L88
 [camera-pose]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js#L118-L122
-[camera-orbit]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/camera.js#L128-L195
 [splats]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js
-[splats-flight]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L18-L21
-[splats-shadow]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L32-L52
-[splats-landing]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L82-L97
-[splats-disc]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L118-L124
-[splats-light]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L149-L167
-[splats-lots]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L188-L190
 [splats-create]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/splats.js#L193-L239
 [effects]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/effects.js
-[effects-shadow]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/effects.js#L31-L65
-[effects-blend]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/effects.js#L67-L84
-[effects-composite]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/effects.js#L86-L155
-[effects-draw]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/effects.js#L176-L202
 [transition]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/stereo-transition.js
-[transition-panel]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/stereo-transition.js#L23-L64
-[transition-points]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/stereo-transition.js#L67-L150
-[transition-splash]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/stereo-transition.js#L153-L232
-[transition-create]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/stereo-transition.js#L235-L343
 [viewer]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/viewer.js
 [viewer-intro]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/renderer/viewer.js#L27-L75
 [sr]: https://github.com/hyewonimdang/computer-graphics/tree/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/stereo_reconstruction
@@ -508,7 +489,6 @@ python renderer/serve.py
 [validation]: https://github.com/hyewonimdang/computer-graphics/tree/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/validation
 [comparison]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/validation/comparison.json
 [jsval]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/validation/js_validation.json
-[tests311]: https://github.com/hyewonimdang/computer-graphics/blob/669d8d0d43b23ec8af2c3e02af8a69e2250ba0ad/validation/tests_python311.txt
 [c1]: https://github.com/hyewonimdang/computer-graphics/commit/049dba0
 [c2]: https://github.com/hyewonimdang/computer-graphics/commit/53b540b
 [c3]: https://github.com/hyewonimdang/computer-graphics/commit/c91e28b
